@@ -1,0 +1,10 @@
+pyspark==3.5.1
+streamlit
+pandas
+sqlalchemy
+plotly
+python-dotenv
+psycopg2-binary
+IP2Location
+user-agents
+kafka-python

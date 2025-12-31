@@ -1,0 +1,167 @@
+services:
+  # Hadoop Services
+  namenode:
+    image: unigap/hadoop:3.3.6
+    networks:
+      - streaming-network
+    hostname: namenode
+    command: /usr/local/bin/start-namenode.sh
+    ports:
+      - '9870:9870'
+    volumes:
+      - namenode_data:/data
+      - ./hadoop_conf/capacity-scheduler.xml:/usr/local/hadoop/etc/hadoop/capacity-scheduler.xml
+      - ./hadoop_conf/core-site.xml:/usr/local/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop_conf/hdfs-site.xml:/usr/local/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop_conf/mapred-site.xml:/usr/local/hadoop/etc/hadoop/mapred-site.xml
+      - ./hadoop_conf/yarn-site.xml:/usr/local/hadoop/etc/hadoop/yarn-site.xml
+
+  datanode1:
+    image: unigap/hadoop:3.3.6
+    networks:
+      - streaming-network
+    hostname: datanode1
+    command: [ "hdfs", "datanode" ]
+    ports:
+      - '19864:9864'
+    volumes:
+      - datanode1_data:/data
+      - ./hadoop_conf/capacity-scheduler.xml:/usr/local/hadoop/etc/hadoop/capacity-scheduler.xml
+      - ./hadoop_conf/core-site.xml:/usr/local/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop_conf/hdfs-site.xml:/usr/local/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop_conf/mapred-site.xml:/usr/local/hadoop/etc/hadoop/mapred-site.xml
+      - ./hadoop_conf/yarn-site.xml:/usr/local/hadoop/etc/hadoop/yarn-site.xml
+
+  datanode2:
+    image: unigap/hadoop:3.3.6
+    networks:
+      - streaming-network
+    hostname: datanode2
+    command: [ "hdfs", "datanode" ]
+    ports:
+      - '29864:9864'
+    volumes:
+      - datanode2_data:/data
+      - ./hadoop_conf/capacity-scheduler.xml:/usr/local/hadoop/etc/hadoop/capacity-scheduler.xml
+      - ./hadoop_conf/core-site.xml:/usr/local/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop_conf/hdfs-site.xml:/usr/local/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop_conf/mapred-site.xml:/usr/local/hadoop/etc/hadoop/mapred-site.xml
+      - ./hadoop_conf/yarn-site.xml:/usr/local/hadoop/etc/hadoop/yarn-site.xml
+
+  resourcemanager:
+    image: unigap/hadoop:3.3.6
+    networks:
+      - streaming-network
+    hostname: resourcemanager
+    command: [ "yarn", "resourcemanager" ]
+    ports:
+      - '8088:8088'
+    volumes:
+      - resourcemanager_data:/data
+      - ./hadoop_conf/capacity-scheduler.xml:/usr/local/hadoop/etc/hadoop/capacity-scheduler.xml
+      - ./hadoop_conf/core-site.xml:/usr/local/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop_conf/hdfs-site.xml:/usr/local/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop_conf/mapred-site.xml:/usr/local/hadoop/etc/hadoop/mapred-site.xml
+      - ./hadoop_conf/yarn-site.xml:/usr/local/hadoop/etc/hadoop/yarn-site.xml
+
+  nodemanager1:
+    image: unigap/hadoop:3.3.6
+    networks:
+      - streaming-network
+    hostname: nodemanager1
+    command: [ "yarn", "nodemanager" ]
+    ports:
+      - '18042:8042'
+    volumes:
+      - nodemanager1_data:/data
+      - ./hadoop_conf/capacity-scheduler.xml:/usr/local/hadoop/etc/hadoop/capacity-scheduler.xml
+      - ./hadoop_conf/core-site.xml:/usr/local/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop_conf/hdfs-site.xml:/usr/local/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop_conf/mapred-site.xml:/usr/local/hadoop/etc/hadoop/mapred-site.xml
+      - ./hadoop_conf/yarn-site.xml:/usr/local/hadoop/etc/hadoop/yarn-site.xml
+
+  nodemanager2:
+    image: unigap/hadoop:3.3.6
+    networks:
+      - streaming-network
+    hostname: nodemanager2
+    command: [ "yarn", "nodemanager" ]
+    ports:
+      - '28042:8042'
+    volumes:
+      - nodemanager2_data:/data
+      - ./hadoop_conf/capacity-scheduler.xml:/usr/local/hadoop/etc/hadoop/capacity-scheduler.xml
+      - ./hadoop_conf/core-site.xml:/usr/local/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop_conf/hdfs-site.xml:/usr/local/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop_conf/mapred-site.xml:/usr/local/hadoop/etc/hadoop/mapred-site.xml
+      - ./hadoop_conf/yarn-site.xml:/usr/local/hadoop/etc/hadoop/yarn-site.xml
+
+  # Postgres Services
+  postgres:
+    image: "postgres:16.3"
+    networks:
+      - streaming-network
+    hostname: postgres
+    container_name: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "UnigapPostgres@123"
+      POSTGRES_DB: "postgres"
+      PGDATA: "/var/lib/postgresql/data"
+    ports:
+      - "5432:5432"
+
+  adminer:
+    image: "adminer:4.8.1"
+    networks:
+      - streaming-network
+    hostname: adminer
+    container_name: adminer
+    ports:
+      - "8380:8080"
+
+  # Spark Client
+  spark-client:
+    build: ../build/spark-client
+    image: unigap/spark:3.5
+    networks:
+      - streaming-network
+    volumes:
+      - spark_data:/data
+      - spark_lib:/home/spark/.ivy2
+      - ./hadoop_conf/core-site.xml:/opt/spark/conf/core-site.xml
+      - ./hadoop_conf/hdfs-site.xml:/opt/spark/conf/hdfs-site.xml
+      - ./hadoop_conf/yarn-site.xml:/opt/spark/conf/yarn-site.xml
+      - ../:/spark
+    env_file:
+      - .env
+    environment:
+      - HADOOP_CONF_DIR=/opt/spark/conf
+    command: tail -f /dev/null
+
+networks:
+  streaming-network:
+    name: streaming-network
+    driver: bridge
+
+volumes:
+  namenode_data:
+    driver: local
+  datanode1_data:
+    driver: local
+  datanode2_data:
+    driver: local
+  resourcemanager_data:
+    driver: local
+  nodemanager1_data:
+    driver: local
+  nodemanager2_data:
+    driver: local
+  postgres_data:
+    driver: local
+  spark_data:
+    driver: local
+  spark_lib:
+    driver: local

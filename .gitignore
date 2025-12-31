@@ -1,0 +1,54 @@
+# --- 1. Python & Virtual Environment ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+# Môi trường ảo (venv)
+.venv/
+venv/
+env/
+*.egg-info/
+
+# --- 2. IDE & Editor Settings (File rác của PyCharm/VSCode) ---
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# --- 3. Secrets & Environment Variables (QUAN TRỌNG) ---
+# Tuyệt đối không đẩy file chứa mật khẩu lên Git
+.env
+.env.local
+.env.*
+infrastructure/.env
+
+# --- 4. Data & Large Binaries ---
+# File database IP (Nặng và không cần thiết version control)
+*.BIN
+*.bin
+IP2LOCATION-LITE-DB11.BIN
+resources/data/*.BIN
+
+# Các file nén/dữ liệu tạm
+*.zip
+*.tar.gz
+*.csv
+*.parquet
+*.avro
+
+# --- 5. Spark & Hadoop Temporary Files ---
+# Các file tạm do Spark sinh ra khi chạy local
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoint/
+tmp/
+
+# --- 6. Logs ---
+logs/
+*.log
+
+# --- 7. OS Generated Files ---
+.DS_Store
+Thumbs.db
